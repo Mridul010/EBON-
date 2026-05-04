@@ -769,6 +769,25 @@ body {
   letter-spacing: -0.02em;
 }
 
+.btn-install {
+  background: transparent;
+  border: 2px solid var(--color-primary-fixed);
+  color: var(--color-primary);
+  padding: 8px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--trans-fast);
+  min-height: 40px;
+  min-width: 40px;
+}
+
+.btn-install:hover {
+  background: var(--color-primary-fixed);
+}
+
 .btn-lang-toggle {
   background: var(--color-primary-fixed);
   border: none;
