@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F9FAF4">
+  <meta name="description" content="Understand, predict, and control your electricity bill instantly. Enter one number, get full insight.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>EBON - Bill Advisor</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ======================== LANGUAGE SCREEN ======================== -->
+    <section id="screen-language" class="screen active">
+      <div class="screen-inner centered">
+        <div class="logo-area">
+          <div class="logo-glow"></div>
+          <div class="logo-icon"><svg viewBox="0 0 24 24" class="svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <h1 class="app-title">EBON - Bill Advisor</h1>
+          <p class="app-subtitle">Understand your bill instantly</p>
+        </div>
+        <div class="lang-choice">
+          <p class="choose-label">Choose your language</p>
+          <div class="lang-buttons">
+            <button class="btn btn-lang" id="btn-lang-en" onclick="selectLanguage('en')">
+              <span class="lang-letter">A</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button class="btn btn-lang" id="btn-lang-ml" onclick="selectLanguage('ml')">
+              <span class="lang-letter">അ</span>
+              <span class="lang-name">മലയാളം</span>
+            </button>
+          </div>
+        </div>
+        <p class="disclaimer-small">Unofficial estimation tool · Not affiliated with KSEB</p>
+      </div>
+    </section>
+
+    <!-- ======================== ONBOARDING SCREEN ======================== -->
+    <section id="screen-onboarding" class="screen">
+      <div class="screen-inner">
+        <div class="onboarding-top">
+          <span class="step-badge" data-i18n="step1of2"></span>
+          <h2 class="screen-title" data-i18n="howToRead"></h2>
+          <p class="screen-desc" data-i18n="meterInstruction"></p>
+        </div>
+
+        <div class="meter-illustration">
+          <div class="meter-body">
+            <div class="meter-label">kWh</div>
+            <div class="meter-display">
+              <div class="meter-digits-group highlighted">
+                <span class="meter-digit">2</span>
+                <span class="meter-digit">4</span>
+                <span class="meter-digit">5</span>
+                <span class="meter-digit">6</span>
+              </div>
+              <span class="meter-dot">.</span>
+              <div class="meter-digits-group dimmed">
+                <span class="meter-digit red">7</span>
+              </div>
+            </div>
+            <div class="meter-pointer">
+              <span class="pointer-arrow">↑</span>
+              <span class="pointer-label" data-i18n="readBlackDigits"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="example-row">
+            <span class="example-label" data-i18n="exampleLabel"></span>
+            <div class="example-values">
+              <span class="example-before">2456.7</span>
+              <span class="example-arrow">→</span>
+              <span class="example-after">2456</span>
+            </div>
+          </div>
+          <p class="info-note" data-i18n="decimalNote"></p>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-onboarding-next" onclick="completeOnboarding()">
+          <span data-i18n="gotIt"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================== SETUP SCREEN ======================== -->
+    <section id="screen-setup" class="screen">
+      <div class="screen-inner centered">
+        <div class="setup-top">
+          <span class="step-badge" data-i18n="step2of2"></span>
+          <div class="setup-icon-wrap">
+            <span class="setup-icon"><svg viewBox="0 0 24 24" class="svg-icon"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
+          </div>
+          <h2 class="screen-title" data-i18n="oneTimeSetup"></h2>
+          <p class="screen-desc" data-i18n="enterPreviousDesc"></p>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="input-previous" class="input-reading" placeholder="0000" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          <label class="input-label" for="input-previous" data-i18n="previousReading"></label>
+        </div>
+
+        <div class="input-hint" id="setup-hint" style="display:none">
+          <span class="hint-icon"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+          <span data-i18n="findOnBill"></span>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-setup-continue" onclick="completeSetup()">
+          <span data-i18n="continue"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================== DASHBOARD SCREEN ======================== -->
+    <section id="screen-dashboard" class="screen">
+      <header class="dash-header">
+        <div class="dash-header-left">
+          <span class="dash-logo"><svg viewBox="0 0 24 24" class="svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span class="dash-title" data-i18n="appNameShort"></span>
+        </div>
+        <button class="btn-lang-toggle" id="lang-toggle" onclick="toggleLanguage()" aria-label="Toggle language">
+          <span id="lang-toggle-text">EN</span>
+        </button>
+      </header>
+
+      <!-- ── Tab: Calculator ── -->
+      <div class="tab-content" id="tab-calculator" data-tab="calculator">
+        <div class="dash-body">
+          <div class="dash-input-section">
+            <label class="input-main-label" data-i18n="enterCurrent"></label>
+            <div class="input-wrapper">
+              <input type="text" id="input-current" class="input-reading large" placeholder="0000" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+            </div>
+            <div class="input-feedback" id="decimal-feedback">
+              <span class="feedback-icon"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span data-i18n="decimalRemoved"></span>
+            </div>
+            <div class="input-feedback error" id="reading-error">
+              <span class="feedback-icon"><svg viewBox="0 0 24 24" class="svg-icon"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+              <span id="reading-error-text" data-i18n="readingError"></span>
+            </div>
+            <button class="btn btn-calculate" id="btn-calculate" onclick="calculate()">
+              <span data-i18n="calculate"></span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+
+          <!-- KSEB Rate Info -->
+          <div class="card card-rate-info">
+            <div class="card-header">
+              <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+              <span class="card-title">KSEB Tariff Rates (Kerala)</span>
+            </div>
+            <div class="rate-table">
+              <div class="rate-row">
+                <span class="rate-range">0 – 50 units</span>
+                <span class="rate-price">₹1.50<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-range">51 – 100 units</span>
+                <span class="rate-price">₹2.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-range">101 – 150 units</span>
+                <span class="rate-price">₹3.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-range">151 – 200 units</span>
+                <span class="rate-price">₹4.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-range">201 – 250 units</span>
+                <span class="rate-price">₹5.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row highlight">
+                <span class="rate-range">251 – 300 units</span>
+                <span class="rate-price">₹6.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row highlight warn">
+                <span class="rate-range">301 – 350 units</span>
+                <span class="rate-price">₹7.00<span class="rate-unit">/unit</span></span>
+              </div>
+              <div class="rate-row highlight danger">
+                <span class="rate-range">350+ units</span>
+                <span class="rate-price">₹8.00<span class="rate-unit">/unit</span></span>
+              </div>
+            </div>
+            <p class="rate-note">💡 Lower usage = lower rate per unit. Rates are state-specific to Kerala (KSEB).</p>
+          </div>
+
+          <!-- Settings -->
+          <div class="settings-row">
+            <button class="btn-ghost" onclick="editPreviousReading()">
+              <span><svg viewBox="0 0 24 24" class="svg-icon"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span> <span data-i18n="editPrevious"></span>
+            </button>
+            <button class="btn-ghost danger" onclick="resetApp()">
+              <span><svg viewBox="0 0 24 24" class="svg-icon"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span> <span data-i18n="resetData"></span>
+            </button>
+          </div>
+
+          <footer class="dash-footer">
+            <p class="footer-disclaimer" data-i18n="disclaimer"></p>
+            <p class="footer-update" data-i18n="ratesUpdated"></p>
+          </footer>
+        </div>
+      </div>
+
+      <!-- ── Tab: Dashboard (Results) ── -->
+      <div class="tab-content" id="tab-dashboard" data-tab="dashboard" style="display:none">
+        <div class="dash-body">
+
+          <!-- No results placeholder -->
+          <div class="empty-state" id="no-results-msg">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" class="svg-icon" style="width:1em;height:1em;"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg></div>
+            <p class="empty-title" data-i18n="noResultsTitle">No results yet</p>
+            <p class="empty-desc" data-i18n="noResultsDesc">Calculate your bill first from the Calculator tab</p>
+            <button class="btn btn-primary" onclick="switchTab('calculator')">
+              <span><svg viewBox="0 0 24 24" class="svg-icon"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="16" y1="18" x2="16" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="8" y1="18" x2="8" y2="18.01"/></svg></span> <span data-i18n="goToCalculator">Go to Calculator</span>
+            </button>
+          </div>
+
+          <!-- Results (hidden until calculated) -->
+          <div id="results" class="results-container">
+
+            <!-- Units Card -->
+            <div class="card card-units animate-card" style="--delay:0">
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <span class="card-title" data-i18n="unitsUsed"></span>
+              </div>
+              <div class="card-body">
+                <span class="big-number" id="units-value">0</span>
+                <span class="big-number-unit" data-i18n="units"></span>
+              </div>
+              <span class="card-sub" data-i18n="thisPeriod"></span>
+            </div>
+
+            <!-- Bill Card -->
+            <div class="card card-bill animate-card" style="--delay:1">
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3a4 4 0 0 0 0-8"/></svg></span>
+                <span class="card-title" data-i18n="estimatedBill"></span>
+              </div>
+              <div class="card-body">
+                <span class="big-number bill-amount" id="bill-value">₹0</span>
+              </div>
+              <div class="unit-price-row" id="unit-price-row">
+                <span class="unit-price-label" data-i18n="avgCostPerUnit">Avg. cost per unit</span>
+                <span class="unit-price-value" id="unit-price-value">₹0.00</span>
+              </div>
+              <button class="btn-receipt" id="btn-breakdown" onclick="toggleBreakdown()">
+                <span class="receipt-icon"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+                <span data-i18n="viewBreakdown"></span>
+                <span class="expand-arrow" id="breakdown-arrow">›</span>
+              </button>
+            </div>
+
+            <!-- Breakdown (collapsible) — Zomato/Swiggy receipt style -->
+            <div class="breakdown-panel" id="breakdown-panel">
+              <div class="receipt-header">
+                <span class="receipt-title">Bill Details</span>
+              </div>
+              <div class="breakdown-content" id="breakdown-content"></div>
+              <p class="breakdown-note" data-i18n="breakdownNote"></p>
+            </div>
+
+            <!-- Slab Status -->
+            <div class="card card-slab animate-card" style="--delay:2">
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg></span>
+                <span class="card-title" data-i18n="slabStatus"></span>
+              </div>
+              <div class="slab-bar-wrap">
+                <div class="slab-bar">
+                  <div class="slab-bar-fill" id="slab-fill"></div>
+                </div>
+                <span class="slab-bar-text" id="slab-text"></span>
+              </div>
+            </div>
+
+            <!-- Slab Warning (conditional) -->
+            <div class="card card-warning animate-card" id="warning-card" style="--delay:3">
+              <div class="warning-pulse"></div>
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+                <span class="card-title" data-i18n="slabWarning"></span>
+              </div>
+              <p class="warning-text" id="warning-text"></p>
+              <p class="warning-action" id="warning-action"></p>
+            </div>
+
+            <!-- Insight -->
+            <div class="card card-insight animate-card" style="--delay:4">
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+                <span class="card-title" data-i18n="smartInsight"></span>
+              </div>
+              <p class="insight-text" id="insight-text"></p>
+            </div>
+
+            <!-- Prediction -->
+            <div class="card card-prediction animate-card" style="--delay:5">
+              <div class="card-header">
+                <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg></span>
+                <span class="card-title" data-i18n="prediction"></span>
+              </div>
+              <p class="prediction-text" id="prediction-text"></p>
+            </div>
+
+            <!-- New Reading -->
+            <button class="btn btn-secondary btn-full" onclick="switchTab('calculator')">
+              <span data-i18n="enterNewReading"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab: History ── -->
+      <div class="tab-content" id="tab-history" data-tab="history" style="display:none">
+        <div class="dash-body">
+          <div class="card card-history">
+            <div class="card-header">
+              <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+              <span class="card-title" data-i18n="usageHistory"></span>
+            </div>
+            <div class="history-list" id="history-list">
+              <p class="history-empty" data-i18n="noHistory"></p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Tab: Tutorial ── -->
+      <div class="tab-content" id="tab-tutorial" data-tab="tutorial" style="display:none">
+        <div class="dash-body">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+              <span class="card-title" data-i18n="tutTitle1">How to Read Your Meter</span>
+            </div>
+            <div class="tutorial-content">
+              <div class="tutorial-step">
+                <span class="tutorial-num">1</span>
+                <p data-i18n="tutStep1">Find your electricity meter — usually near the main switch / fuse box.</p>
+              </div>
+              <div class="tutorial-step">
+                <span class="tutorial-num">2</span>
+                <p data-i18n="tutStep2">Look at the digital display. It shows a number like <strong>12345.6</strong></p>
+              </div>
+              <div class="tutorial-step">
+                <span class="tutorial-num">3</span>
+                <p data-i18n="tutStep3">Note only the <strong>whole numbers before the dot</strong>. Ignore the decimal digit.</p>
+              </div>
+              <div class="meter-illustration" style="margin:var(--sp-4) 0">
+                <div class="meter-body">
+                  <div class="meter-label" data-i18n="tutMeterLabel">YOUR METER</div>
+                  <div class="meter-display">
+                    <div class="meter-digits-group highlighted">
+                      <span class="meter-digit">1</span>
+                      <span class="meter-digit">2</span>
+                      <span class="meter-digit">3</span>
+                      <span class="meter-digit">4</span>
+                      <span class="meter-digit">5</span>
+                    </div>
+                    <span class="meter-dot">.</span>
+                    <div class="meter-digits-group dimmed">
+                      <span class="meter-digit red">6</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="tutorial-step">
+                <span class="tutorial-num">4</span>
+                <p data-i18n="tutStep4">Enter <strong>12345</strong> in the Calculator tab. The app handles the rest!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- KSEB Info -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-emoji"><svg viewBox="0 0 24 24" class="svg-icon"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <span class="card-title" data-i18n="tutTitle2">About KSEB Billing</span>
+            </div>
+            <div class="tutorial-content">
+              <p class="tutorial-info" data-i18n="tutInfo1">KSEB (Kerala State Electricity Board) uses a <strong>slab-based tariff</strong> system. The more units you use, the higher the rate per unit becomes.</p>
+              <p class="tutorial-info" data-i18n="tutInfo2">This app calculates your <strong>estimated bill</strong> based on the latest KSEB domestic tariff rates for Kerala state.</p>
+              <p class="tutorial-info" data-i18n="tutInfo3"><strong>Tip:</strong> Keeping usage under 100 units/month gives you the cheapest rates!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Bottom Navigation Bar ── -->
+      <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-item active" data-tab="calculator" onclick="switchTab('calculator')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="16" y1="18" x2="16" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="8" y1="18" x2="8" y2="18.01"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navCalculator">Calculator</span>
+        </button>
+        <button class="nav-item" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navHistory">History</span>
+        </button>
+        <button class="nav-item" data-tab="tutorial" onclick="switchTab('tutorial')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navTutorial">Tutorial</span>
+        </button>
+      </nav>
+
+    </section>
+
+    <!-- ======================== EDIT PREVIOUS READING MODAL ======================== -->
+    <div class="modal-overlay" id="modal-edit" onclick="closeModal(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <h3 data-i18n="editPreviousTitle"></h3>
+        <p data-i18n="editPreviousDesc"></p>
+        <div class="input-group compact">
+          <input type="text" id="input-edit-previous" class="input-reading" placeholder="0000" inputmode="numeric" pattern="[0-9]*">
+          <label class="input-label" for="input-edit-previous" data-i18n="previousReading"></label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">
+            <span data-i18n="cancel"></span>
+          </button>
+          <button class="btn btn-primary" onclick="savePreviousReading()">
+            <span data-i18n="save"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal-overlay" id="modal-reset" onclick="closeModal(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <h3 data-i18n="resetConfirmTitle"></h3>
+        <p data-i18n="resetConfirmDesc"></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">
+            <span data-i18n="cancel"></span>
+          </button>
+          <button class="btn btn-danger" onclick="confirmReset()">
+            <span data-i18n="resetConfirm"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
